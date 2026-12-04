@@ -31,7 +31,8 @@ func set_selected_unit(new_selected_unit: Unit):
 	var old_selected_unit: Unit = _selected_unit
 
 	if old_selected_unit != null:
-		old_selected_unit.set_selected(false)
+		if old_selected_unit.is_inside_tree():
+			old_selected_unit.set_selected(false)
 		old_selected_unit.tree_exited.disconnect(_on_selected_unit_tree_exited)
 
 	if new_selected_unit != null:
@@ -49,6 +50,9 @@ func set_selected_unit(new_selected_unit: Unit):
 		unit_id = new_selected_unit.get_uid()
 	else:
 		unit_id = -1
+	# During scene teardown the game client may already have left the tree.
+	if !_game_client.is_inside_tree():
+		return
 	var action: Action = ActionSelectUnit.make(unit_id)
 	_game_client.add_action(action)
 

@@ -29,6 +29,10 @@ static func verify(player: Player, prev_tower: Tower) -> bool:
 
 		return false
 
+	if HumanDefense.active() && !TowerProperties.requirements_are_satisfied(upgrade_id, player):
+		Utils.add_ui_error(player, "尚未达到该职业进阶所需的波次。")
+		return false
+
 	var enough_resources: bool = BuildTower.enough_resources_for_tower(upgrade_id, player, prev_tower_id)
 	if !enough_resources:
 		BuildTower.add_error_about_building_tower(upgrade_id, player, prev_tower_id)
@@ -69,8 +73,11 @@ static func execute(action: Dictionary, player: Player, select_unit: SelectUnit)
 
 	var refund_for_prev_tier: float = TowerProperties.get_cost(preceding_tower_id)
 	var upgrade_cost: float = TowerProperties.get_cost(upgrade_id)
-	player.add_gold(refund_for_prev_tier)
-	player.spend_gold(upgrade_cost)
+	if HumanDefense.active():
+		player.spend_gold(upgrade_cost - refund_for_prev_tier)
+	else:
+		player.add_gold(refund_for_prev_tier)
+		player.spend_gold(upgrade_cost)
 
 	var effect: int = Effect.create_simple_at_unit_attached("res://src/effects/upgrade_tower.tscn", upgrade_tower, Unit.BodyPart.ORIGIN)
 	Effect.set_z_index(effect, -1)

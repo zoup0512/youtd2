@@ -24,6 +24,8 @@ var _properties: Dictionary = {}
 #########################
 
 func _ready():
+	if HumanDefense.active() && csv_path == "res://data/hints/basics.csv":
+		csv_path = "res://data/hints/alliance.csv"
 	UtilsStatic.load_csv_properties_with_automatic_ids(csv_path, _properties)
 	
 	var root: TreeItem = _tree.create_item()

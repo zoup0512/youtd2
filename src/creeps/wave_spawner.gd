@@ -149,6 +149,8 @@ func _add_message_about_wave(wave: Wave):
 	else:
 		wave_header_text = tr("MESSAGE_WAVE_LEVEL_BONUS").format({LEVEL = wave_level})
 
+	if Wave.is_human_campaign_level(wave_level):
+		wave_header_text += " · " + Wave.get_campaign_wave_name(wave_level)
 	Messages.add_normal(_player, wave_header_text)
 	Messages.add_normal(_player, tr("MESSAGE_WAVE_PROPS").format({CREEP_COMBINATION = combination_string, RACE = race_string, ARMOR = armor_string}))
 
@@ -179,7 +181,7 @@ func _on_creep_spawner_all_creeps_spawned():
 func _on_wave_finished(wave: Wave):
 	var team: Team = _player.get_team()
 	var finished_the_game: bool = team.finished_the_game()
-	if finished_the_game:
+	if finished_the_game || !team.get_players().has(_player):
 		return
 
 	var level: int = wave.get_level()

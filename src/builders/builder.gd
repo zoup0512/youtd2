@@ -13,6 +13,7 @@ var _tower_buff: BuffType
 var _creep_buff: BuffType
 var _tower_modifier: Modifier
 var _creep_modifier: Modifier
+var _human_control: BuffType
 
 var _allow_adjacent_towers: bool = true
 var _tower_lvl_bonus: int = 0
@@ -110,7 +111,75 @@ func apply_wave_finished_effect(_player: Player):
 
 
 func _get_tower_buff() -> BuffType:
-	return null
+	if !HumanDefense.active() || _id not in [1, 2, 5, 10, 14]:
+		return null
+	if _id == 1:
+		_human_control = CbStun.new("heavy_strike", 0.7, 0.0, false, self)
+	elif _id == 10:
+		_human_control = BuffType.new("frostfire_slow", 2.0, 0.0, false, self)
+		var slow := Modifier.new()
+		slow.add_modification(ModificationType.enm.MOD_MOVESPEED, -0.20, 0.0)
+		_human_control.set_buff_modifier(slow)
+		_human_control.set_buff_icon("res://resources/icons/generic_icons/foot_trip.tres")
+		_human_control.set_buff_tooltip("霜火使移动速度降低 20%。")
+	var passive := BuffType.new("human_profession_%d" % _id, 0, 0, true, self)
+	passive.add_event_on_attack(_on_profession_attack)
+	return passive
+
+
+func _on_profession_attack(event: Event):
+	var buff: Buff = event.get_buff()
+	var tower: Tower = buff.get_buffed_unit() as Tower
+	var primary: Unit = event.get_target()
+	if !Utils.unit_is_valid(primary):
+		return
+	if _id == 1:
+		if tower.calc_chance(0.15):
+			_human_control.apply_only_timed(tower, primary, 0.7)
+		return
+
+	# Counters belong to individual towers. All peers advance them from the
+	# same attack event; extra hits below never trigger another attack event.
+	buff.user_int += 1
+	if _id in [2, 10] && buff.user_int % 3 != 0:
+		return
+	var center: Vector2 = primary.get_position_wc3_2d()
+	var origin: Vector2 = tower.get_position_wc3_2d()
+	var aim: Vector2 = origin.direction_to(center)
+	var search_center: Vector2 = origin if _id == 5 else center
+	var radius: float = origin.distance_to(center) + 100.0 if _id == 5 else 320.0
+	if _id == 10:
+		radius = 195.0
+		_human_control.apply_only_timed(tower, primary, 2.0)
+		Effect.create_simple_at_unit("res://src/effects/frost_bolt_missile.tscn", primary)
+	elif _id == 14:
+		Effect.create_simple_at_unit("res://src/effects/holy_bolt.tscn", primary)
+
+	var targets: Array[Unit] = Utils.get_units_in_range(tower, TargetType.new(TargetType.CREEPS), search_center, radius)
+	var hits: int = 0
+	for enemy in targets:
+		if enemy == primary || !Utils.unit_is_valid(enemy):
+			continue
+		var point: Vector2 = enemy.get_position_wc3_2d()
+		match _id:
+			5: # Pierce a fan in front of the hunter, up to the main target.
+				var offset := point - origin
+				if aim.dot(offset.normalized()) < 0.82 || offset.length() > radius:
+					continue
+				tower.do_attack_damage(enemy, tower.get_current_attack_damage_with_bonus() * 0.45, 1.0)
+			14: # Sword energy only reaches enemies *behind* the main target.
+				var offset := point - center
+				if offset.dot(aim) <= 0.0 || absf(offset.cross(aim)) > 140.0:
+					continue
+				tower.do_spell_damage(enemy, tower.get_current_attack_damage_with_bonus() * 0.70, tower.calc_spell_crit_no_bonus())
+			2:
+				tower.do_attack_damage(enemy, tower.get_current_attack_damage_with_bonus() * 0.65, 1.0)
+			10:
+				_human_control.apply_only_timed(tower, enemy, 2.0)
+				tower.do_spell_damage(enemy, tower.get_current_attack_damage_with_bonus() * 0.65, tower.calc_spell_crit_no_bonus())
+		hits += 1
+		if hits >= (3 if _id == 5 else 4):
+			break
 
 
 func _get_creep_buff() -> BuffType:

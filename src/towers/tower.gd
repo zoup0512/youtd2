@@ -180,6 +180,8 @@ func _ready():
 
 	var wisdom_modifier: Modifier = get_player().get_wisdom_modifier()
 	add_modifier(wisdom_modifier)
+	if Globals.get_game_mode() == GameMode.enm.BUILD:
+		get_player().get_team().profession_relics.apply_to_tower(self)
 
 #	NOTE: some stats have an innate level-based modifier
 	var innate_modifier: Modifier = Modifier.new()

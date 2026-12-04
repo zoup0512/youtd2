@@ -70,7 +70,7 @@ func _spawn_next_creep():
 	var creep_health: float = CreepSpawner.get_creep_health(_current_wave, creep_size)
 	var creep_specials: Array[int] = _current_wave.get_specials()
 	var creep_path: WavePath = _get_creep_path(creep_size)
-	var creep_scene_name: String = Wave.get_scene_name_for_creep_type(creep_size, creep_race)
+	var creep_scene_name: String = _current_wave.get_spawn_scene_name(creep_size)
 	
 	if !Preloads.creep_scenes.has(creep_scene_name):
 		push_error("Could not find a scene for creep size [%s] and race [%]." % [creep_size, creep_race])

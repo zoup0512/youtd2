@@ -1,0 +1,97 @@
+msgid ""
+msgstr ""
+"Language: zh\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "HD_CAPTION"
+msgstr "多人合作塔防"
+
+msgid "HD_SINGLE"
+msgstr "单人守关"
+
+msgid "HD_MULTI"
+msgstr "多人联防"
+
+msgid "HD_CAMPAIGN"
+msgstr "人族无敌"
+
+msgid "HD_WAVES"
+msgstr "标准 · 56 波"
+
+msgid "HD_OBJECTIVE"
+msgstr "守关目标"
+
+msgid "HD_FINAL"
+msgstr "击败雅典娜"
+
+msgid "TEAM_MODE_HUMAN_ALLIANCE"
+msgstr "同队联防 · 1 至 4 人"
+
+msgid "HD_LAN"
+msgstr "局域网联防"
+
+msgid "HD_ADDRESS"
+msgstr "房主地址"
+
+msgid "HD_JOIN"
+msgstr "加入房间"
+
+msgid "HD_CREATE"
+msgstr "创建房间"
+
+msgid "HD_LOBBY"
+msgstr "守关大厅"
+
+msgid "HD_PLAYERS"
+msgstr "房间成员"
+
+msgid "HD_WELCOME"
+msgstr "从职业塔栏选塔，点道路旁的空地建造。选中已建造的塔可以升级。"
+
+msgid "HD_LEAKS"
+msgstr "漏怪会带着剩余生命进入队友防区。穿过所有防区后，全队才损失生命。"
+
+msgid "HD_WAIT"
+msgstr "等待全队选好职业后开始备战。"
+
+msgid "HD_LAN_FAIL"
+msgstr "未能连接房主。请核对地址，并确认双方使用同一版本。"
+
+msgid "HD_VICTORY"
+msgstr "守关胜利"
+
+msgid "HD_LOSS"
+msgstr "防线失守"
+
+msgid "HD_ATHENA"
+msgstr "雅典娜"
+
+msgid "HD_UNLOCK"
+msgstr "第 %d 波解锁"
+
+msgid "HD_ROSTER"
+msgstr "选职与造塔"
+
+msgid "HD_ROSTER_TEXT"
+msgstr "每局可选一个职业，开局有两条塔线，第 8 波开放第三条。点职业塔牌，再点道路旁的空地建造。选中塔可以查看技能、装备物品或补差价升级。"
+
+msgid "HD_ECON"
+msgstr "金币与进阶"
+
+msgid "HD_ECON_TEXT"
+msgstr "开局每人 180 金币，击杀获得赏金，清波后得到补给。出售返还塔价的 80%。查看塔牌可见当前造价与进阶的波次要求。"
+
+msgid "HD_RELAY"
+msgstr "接力拦截"
+
+msgid "HD_RELAY_TEXT"
+msgstr "漏怪会带着剩余血量进入下一位队友的防区。你也可以在队友防区布塔补位。敌人走完整圈后才扣全队生命，普通敌人扣 1 点，精英扣 3 点，首领扣 5 点。"
+
+msgid "HD_SET"
+msgstr "职业套装"
+
+msgid "HD_SET_TEXT"
+msgstr "第 4 波起击杀可能掉落套装部件，第 10、16 波分别开放第二、三件。掉落会自动分给还缺部件的对应职业队友，凑齐三件即可为该玩家的塔激活永久职业光环。资源栏可查看收集进度。"
+
+msgid "HD_ATHENA_TEXT"
+msgstr "最后一波的首领是雅典娜。全队共享 50 点生命。雅典娜穿过所有防区后扣除生命并带伤重新入场，全队必须在城门失守前击败她。"

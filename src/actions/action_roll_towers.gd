@@ -19,6 +19,9 @@ static func execute(_action: Dictionary, player: Player):
 
 
 static func verify(player: Player) -> bool:
+	if HumanDefense.active():
+		return false
+
 	var researched_any_elements: bool = false
 	for element in Element.get_list():
 		var researched_element: bool = player.get_element_level(element)

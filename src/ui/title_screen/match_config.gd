@@ -130,6 +130,7 @@ static func _get_game_length_string(wave_count: int) -> String:
 	var game_length_string: String
 
 	match wave_count:
+		Constants.WAVE_COUNT_HUMAN: game_length_string = Utils.tr("HD_WAVES")
 		Constants.WAVE_COUNT_TRIAL: game_length_string = Utils.tr("GAME_LENGTH_TRIAL")
 		Constants.WAVE_COUNT_FULL: game_length_string = Utils.tr("GAME_LENGTH_FULL")
 		Constants.WAVE_COUNT_NEVERENDING: game_length_string = Utils.tr("GAME_LENGTH_NEVERENDING")

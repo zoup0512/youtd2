@@ -24,6 +24,9 @@ var _csv_dict: Dictionary = {}
 
 
 func _ready():
+	if !Config.enable_online_multiplayer():
+		return
+
 	var csv: Array[PackedStringArray] = UtilsStatic.load_csv(SECRETS_CSV_PATH)
 	
 	if csv.is_empty():

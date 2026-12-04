@@ -80,6 +80,15 @@ class_name Map extends Node2D
 @export var _camera_limits: Polygon2D
 @export var _ground_indicator_map: TileMap
 
+# These four pairs of roads cross in the four corners of the original map.
+# Both sides of each junction form a single player's defense area.
+const GATE_NAMES := ["东北门", "东南门", "西南门", "西北门"]
+const Waypost := preload("res://src/map/alliance_waypost.gd")
+const CROSSROADS := [Vector2(-639, 1287), Vector2(-638, 3848), Vector2(-5761, 3851), Vector2(-5760, 1286)]
+var _gate_slots: Array[int] = []
+var _inside_area_ids: Array[int] = []
+var _relay_posts: Dictionary = {}
+
 
 #########################
 ###     Built-in      ###
@@ -98,9 +107,75 @@ func get_camera_limits() -> Polygon2D:
 	return _camera_limits
 
 
+func configure_alliance_lanes(player_count: int):
+	# Two defenders face each other across the city. Three/four take
+	# successive gates around its perimeter. Player IDs stay contiguous.
+	_gate_slots.assign([0, 2] if player_count == 2 else [0, 1, 2, 3])
+	_gate_slots.resize(player_count)
+	var lane_order: Array[int] = []
+	for gate in _gate_slots:
+		lane_order.append(gate * 2)
+	for lane_id in range(8):
+		if !lane_order.has(lane_id):
+			lane_order.append(lane_id)
+	for gate in _gate_slots:
+		_inside_area_ids.append(lane_order.find(gate * 2 + 1))
+	for group_name in ["wave_paths", "camera_origins", "buildable_areas"]:
+		for marker in get_tree().get_nodes_in_group(group_name):
+			marker.player_id = lane_order.find(marker.player_id)
+
+
+func mark_alliance_lanes(players: Array[Player]):
+	for player in players:
+		var id := player.get_id()
+		var gate: int = _gate_slots[id]
+		var title: String = "%s · %d号防区" % [GATE_NAMES[gate], id + 1]
+		var path := Utils.find_creep_path(player, false)
+		_add_waypost(path.curve.get_point_position(0), GATE_NAMES[gate], "敌军入口", player.get_color())
+		_add_waypost(CROSSROADS[gate], "十字路口", title, player.get_color())
+		for origin in get_tree().get_nodes_in_group("camera_origins"):
+			if origin.player_id == id:
+				_relay_posts[id] = _add_waypost(origin.position + Vector2(0, -150), title, "", player.get_color())
+				break
+	_update_relay_posts()
+	PlayerManager.player_dropped.connect(_update_relay_posts)
+	var team := players[0].get_team()
+	var city := _add_waypost(Vector2(-3200, 2560), "人族主城", "城防 " + team.get_lives_string(), Color("#eac880"))
+	team.lives_changed.connect(func():
+		city.caption = "城防 " + team.get_lives_string()
+		city.queue_redraw())
+
+
+func _update_relay_posts(_departed_id: int = -1):
+	var remaining := PlayerManager.get_undropped_player_list()
+	for id in _relay_posts:
+		var post: Waypost = _relay_posts[id]
+		var index := remaining.find(PlayerManager.get_player(id))
+		if index < 0:
+			post.caption = "守卫已离开"
+		elif remaining.size() == 1:
+			post.caption = "失守后扣城防"
+		else:
+			var next := remaining[(index + 1) % remaining.size()]
+			post.caption = "下一防区 → %s" % GATE_NAMES[_gate_slots[next.get_id()]]
+		post.queue_redraw()
+
+
+func _add_waypost(pos: Vector2, title: String, detail: String, tint: Color) -> Waypost:
+	var marker := Waypost.new()
+	marker.position = pos
+	marker.heading = title
+	marker.caption = detail
+	marker.tint = tint.lightened(0.25)
+	add_child(marker)
+	return marker
+
+
 func get_buildable_cells(player: Player) -> Array[Vector2i]:
-	var buildable_area: BuildableArea = _get_buildable_area(player)
+	var buildable_area: BuildableArea = _get_buildable_area(player.get_id())
 	var buildable_cells: Array[Vector2i] = buildable_area.get_used_cells()
+	if !_inside_area_ids.is_empty():
+		buildable_cells.append_array(_get_buildable_area(_inside_area_ids[player.get_id()]).get_used_cells())
 
 	return buildable_cells
 
@@ -128,19 +203,21 @@ func _set_buildable_area_visible(value: bool):
 		player_list.append(local_player)
 
 	for the_player in player_list:
-		var buildable_area: BuildableArea = _get_buildable_area(the_player)
+		var buildable_area: BuildableArea = _get_buildable_area(the_player.get_id())
 		buildable_area.visible = value
+		if !_inside_area_ids.is_empty():
+			_get_buildable_area(_inside_area_ids[the_player.get_id()]).visible = value
 
 
 #########################
 ###      Private      ###
 #########################
 
-func _get_buildable_area(player: Player) -> BuildableArea:
+func _get_buildable_area(id: int) -> BuildableArea:
 	var buildable_area_list: Array = get_tree().get_nodes_in_group("buildable_areas")
 
 	for buildable_area in buildable_area_list:
-		var player_match: bool = buildable_area.player_id == player.get_id()
+		var player_match: bool = buildable_area.player_id == id
 
 		if player_match:
 			return buildable_area

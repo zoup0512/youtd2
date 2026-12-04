@@ -18,6 +18,10 @@ var _builder_id: int
 
 
 func _ready():
+	if HumanDefense.active():
+		_create_profession_menu()
+		return
+
 	var builder_list: Array = BuilderProperties.get_id_list()
 	
 	for builder in builder_list:
@@ -54,6 +58,52 @@ func _ready():
 			BuilderTier.enm.HARDCORE: container_for_button = _hardcore_container
 		
 		container_for_button.add_child(button)
+
+
+func _create_profession_menu():
+	var title: Label = $VBoxContainer/Label
+	title.text = "选择守城职业"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var section: VBoxContainer = _beginner_container.get_parent()
+	for control in section.get_children():
+		control.hide()
+
+	var roster: GridContainer = _beginner_container
+	roster.columns = 2
+	roster.show()
+	roster.add_theme_constant_override("h_separation", 12)
+	roster.add_theme_constant_override("v_separation", 12)
+
+	var details: Label = Label.new()
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.custom_minimum_size.y = 90
+	details.add_theme_font_size_override("font_size", 22)
+	section.add_child(details)
+
+	for id in HumanDefense.ROLES:
+		var role: Dictionary = HumanDefense.ROLES[id]
+		var button: Button = Button.new()
+		button.custom_minimum_size = Vector2(280, 95)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.icon = TowerProperties.get_icon(role.towers[0])
+		button.add_theme_constant_override("icon_max_width", 58)
+		button.text = "%s\n%s" % [role.name, role.specialty]
+		button.add_theme_font_size_override("font_size", 22)
+		button.pressed.connect(_on_generic_button_pressed.bind(id))
+		button.mouse_entered.connect(_describe_profession.bind(id, details))
+		button.focus_entered.connect(_describe_profession.bind(id, details))
+		roster.add_child(button)
+
+	_describe_profession(HumanDefense.DEFAULT_ROLE, details)
+
+
+func _describe_profession(builder_id: int, details: Label):
+	var role: Dictionary = HumanDefense.ROLES[builder_id]
+	var names: PackedStringArray = []
+	for base in role.towers:
+		names.append(TowerProperties.get_display_name(base))
+	details.text = "%s\n\n开局可建：%s、%s　｜　第 %d 波解锁：%s" % [
+		role.description, names[0], names[1], HumanDefense.ELITE_WAVE, names[2]]
 
 
 func get_builder_id() -> int:

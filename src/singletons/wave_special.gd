@@ -77,6 +77,11 @@ func apply_to_creep(special_list: Array[int], creep: Creep):
 	creep.set_mana(creep_base_mana)
 
 	var base_color: Color = WaveSpecialProperties.get_base_color(applied_list)
+	if Wave.is_human_campaign_level(creep.get_spawn_level()):
+		# Keep silhouettes and buff colours readable while marking the
+		# faction on the shared infantry, swarm, wing and commander sprites.
+		var faction_color: Color = CreepCategory.get_color(creep.get_category())
+		base_color *= Color.WHITE.lerp(faction_color, 0.35)
 	creep.set_sprite_base_color(base_color)
 
 	for special in applied_list:

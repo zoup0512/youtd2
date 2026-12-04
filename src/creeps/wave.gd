@@ -11,6 +11,7 @@ enum State {
 
 signal finished()
 
+const Campaign = preload("res://src/creeps/human_campaign.gd")
 
 const _size_chances: Dictionary = {
 	CreepSize.enm.MASS: 15,
@@ -57,6 +58,10 @@ var _creep_size: CreepSize.enm
 
 func _init(level: int, difficulty: int):
 	_level = level
+	if is_human_campaign_level(level):
+		_setup_campaign_wave(difficulty)
+		return
+
 	_creep_size = Wave._generate_creep_size(_level)
 	_race = Wave._generate_creep_race(_creep_size)
 	_armor_type = Wave._get_random_armor_type(_level, _creep_size)
@@ -75,6 +80,46 @@ func _init(level: int, difficulty: int):
 			_creep_combination.append(creep_size)
 
 
+static func is_human_campaign_level(level: int) -> bool:
+	return Globals.get_game_mode() == GameMode.enm.BUILD && Globals.get_wave_count() == Campaign.WAVES.size() && level >= 1 && level <= Campaign.WAVES.size()
+
+
+static func get_campaign_wave_name(level: int) -> String:
+	return Campaign.wave_name(level)
+
+
+static func get_campaign_chapter_name(level: int) -> String:
+	return Campaign.chapter_name(level)
+
+
+func _setup_campaign_wave(difficulty: Difficulty.enm):
+	var wave: Dictionary = Campaign.WAVES[_level - 1]
+	_race = wave.race
+	_armor_type = wave.armor
+	var largest_pack: int = 0
+	for pack in wave.packs:
+		var size: CreepSize.enm = pack[0]
+		var count: int = pack[1]
+		if count > largest_pack:
+			_creep_size = size
+			largest_pack = count
+		for i in range(count):
+			_creep_combination.append(size)
+
+	if wave.has("trait"):
+		_specials.append(wave.trait)
+
+	# The first six scouts can be handled by a single starter tower.
+	# Commanders reward sustained damage instead of splash.
+	var health_scale: float = lerpf(0.65, 1.15, float(_level - 1) / (Campaign.WAVES.size() - 1))
+	if _level == Constants.WAVE_COUNT_HUMAN:
+		health_scale *= 2.5
+	elif _level % 10 == 0:
+		health_scale *= 1.0 + _level / 20.0
+	_base_hp = _calculate_base_hp(_level, difficulty, _armor_type) * health_scale
+	_base_armor = _calculate_base_armor(_level, difficulty)
+
+
 func _ready():
 	set_name("Wave")
 
@@ -85,6 +130,9 @@ func _ready():
 
 func _on_creep_tree_exited(creep: Creep):
 	_alive_creep_list.erase(creep)
+	# The scene tree also removes every creep when a window closes mid-wave.
+	if !is_instance_valid(PlayerManager) || !PlayerManager.is_inside_tree() || PlayerManager.multiplayer == null:
+		return
 
 	if _alive_creep_list.is_empty() && state == Wave.State.SPAWNED:
 		state = Wave.State.FINISHED
@@ -101,12 +149,18 @@ func get_used_scene_list() -> Array[String]:
 	var scene_list: Array[String] = []
 
 	for creep_size in _creep_combination:
-		var scene_name: String = Wave.get_scene_name_for_creep_type(creep_size, _race)
+		var scene_name: String = get_spawn_scene_name(creep_size)
 
 		if !scene_list.has(scene_name):
 			scene_list.append(scene_name)
 
 	return scene_list
+
+
+func get_spawn_scene_name(creep_size: CreepSize.enm) -> String:
+	if is_human_campaign_level(_level) && _level == Constants.WAVE_COUNT_HUMAN && creep_size == CreepSize.enm.BOSS:
+		return "Athena"
+	return Wave.get_scene_name_for_creep_type(creep_size, _race)
 
 
 func get_creep_race() -> CreepCategory.enm:

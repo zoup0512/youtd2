@@ -63,9 +63,30 @@ func set_tower_id(tower_id: int):
 	
 	var tower_icon: Texture2D = TowerProperties.get_icon(tower_id)
 	set_button_icon(tower_icon)
+	if HumanDefense.active() && _tooltip_is_enabled:
+		_update_profession_caption()
 	
 	var tier_icon: Texture2D = UnitIcons.get_tower_tier_icon(tower_id)
 	_tier_icon.texture = tier_icon
+
+
+func _update_profession_caption():
+	var caption := get_node_or_null("ProfessionCaption") as Label
+	if caption == null:
+		caption = Label.new()
+		caption.name = "ProfessionCaption"
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.z_index = 2
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.add_theme_font_size_override("font_size", 16)
+		caption.add_theme_constant_override("outline_size", 6)
+		caption.add_theme_color_override("font_outline_color", Color.BLACK)
+		add_child(caption)
+		caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		caption.offset_top = -48
+		caption.offset_bottom = -3
+	var price: int = TowerProperties.get_cost(_tower_id)
+	caption.text = "%s\n%d 金" % [TowerProperties.get_display_name(_tower_id), price]
 
 
 func set_tier_visible(value: bool):

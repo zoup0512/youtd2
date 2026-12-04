@@ -97,6 +97,7 @@ func drop_player(id: int):
 	if maybePlayer.size() != 0:
 		print_verbose("found a player to drop: id=%s name=%s builder=%s" % [id, maybePlayer.front().get_player_name(), maybePlayer.front().get_builder()])
 		maybePlayer.front().drop()
+		player_dropped.emit(id)
 
 func send_players_created_signal():
 	players_created.emit()

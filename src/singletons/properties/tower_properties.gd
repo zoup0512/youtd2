@@ -140,7 +140,18 @@ func get_tier(tower_id: int) -> int:
 	return _get_property(tower_id, CsvProperty.TIER).to_int()
 
 
+func get_visual_id(tower_id: int) -> int:
+	if HumanDefense.active():
+		var family: int = get_family(tower_id)
+		if HumanDefense.UNIT_ART.has(family):
+			return HumanDefense.UNIT_ART[family][get_tier(tower_id) - 1]
+	return tower_id
+
+
 func get_icon_path(tower_id: int) -> String:
+	if HumanDefense.active() && get_family(tower_id) == 5:
+		return "res://src/towers/tower_sprites/human_bone_archer.png"
+	tower_id = get_visual_id(tower_id)
 	var icon_path: String = _get_property(tower_id, CsvProperty.ICON_PATH)
 
 	return icon_path
@@ -173,6 +184,11 @@ func get_rarity(tower_id: int) -> Rarity.enm:
 	
 
 func get_display_name(tower_id: int) -> String:
+	if HumanDefense.active():
+		var human_name: String = HumanDefense.tower_name(get_family(tower_id), get_tier(tower_id))
+		if !human_name.is_empty():
+			return human_name
+
 	var name_text_id: String = _get_property(tower_id, CsvProperty.NAME)
 	var display_name: String = tr(name_text_id)
 
@@ -341,12 +357,18 @@ func get_attack_enabled(tower_id: int) -> bool:
 
 
 func get_attack_type(tower_id: int) -> AttackType.enm:
+	if HumanDefense.active() && get_family(tower_id) == 272:
+		return AttackType.enm.PHYSICAL
 	var attack_type: AttackType.enm = _attack_type_map[tower_id]
 
 	return attack_type
 
 
 func get_range(tower_id: int) -> float:
+	if HumanDefense.active():
+		var family: int = get_family(tower_id)
+		if HumanDefense.SWORD_RANGE.has(family):
+			return HumanDefense.SWORD_RANGE[family]
 	var attack_range: float = _get_property(tower_id, CsvProperty.ATTACK_RANGE).to_float()
 
 	if attack_range == 0.0:
@@ -394,6 +416,9 @@ func get_required_element_level(tower_id: int) -> int:
 # NOTE: this formula is the inverse of the formula for tower cost
 # from TowerDistribution._get_max_cost()
 func get_required_wave_level(tower_id: int) -> int:
+	if HumanDefense.active():
+		return HumanDefense.unlock_wave(get_family(tower_id), get_tier(tower_id))
+
 # 	NOTE: prevent value inside sqrt() from going below 0
 # 	because sqrt() expects positive arg
 	var tower_cost: int = get_cost(tower_id)
@@ -429,6 +454,12 @@ func element_level_foo(tower_id: int, player: Player) -> bool:
 
 
 func requirements_are_satisfied(tower_id: int, player: Player) -> bool:
+	if HumanDefense.active():
+		if !player.has_selected_builder() || !_properties.has(tower_id):
+			return false
+		var builder_id: int = player.get_builder().get_id()
+		return HumanDefense.allows(builder_id, get_family(tower_id), get_tier(tower_id), player.get_team().get_level())
+
 	if Config.ignore_tower_requirements():
 		return true
 
@@ -486,6 +517,8 @@ func get_food_cost(tower_id: int) -> int:
 
 
 func get_tome_cost(tower_id: int) -> int:
+	if HumanDefense.active():
+		return 0
 	if Globals.game_mode_is_random():
 		return 0
 

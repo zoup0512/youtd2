@@ -55,7 +55,10 @@ func _process(_delta: float):
 	_gold_farmed_label.text = gold_farmed_string
 
 	var level: int = local_player.get_team().get_level()
-	_level_label.text = str(level)
+	if Wave.is_human_campaign_level(maxi(1, level)):
+		_level_label.text = "%d/%d · %s" % [level, Globals.get_wave_count(), Wave.get_campaign_chapter_name(maxi(1, level))]
+	else:
+		_level_label.text = str(level)
 	
 	var total_damage: float = local_player.get_total_damage()
 	var total_damage_string: String = TowerDetails.int_format(floori(total_damage))
@@ -104,7 +107,11 @@ func _show_wave_list(wave_list: Array[Wave]):
 
 	text += "[table=5]"
 
-	text += "[cell][color=GOLD]%s[/color][/cell][cell][color=GOLD]%s[/color][/cell][cell][color=GOLD]%s[/color][/cell][cell][color=GOLD]%s[/color][/cell][cell][color=GOLD]%s[/color][/cell]" % [tr("WAVE_STATUS_COLUMN_LEVEL"), tr("WAVE_STATUS_COLUMN_SIZE"), tr("WAVE_STATUS_COLUMN_RACE"), tr("WAVE_STATUS_COLUMN_ARMOR"), tr("WAVE_STATUS_COLUMN_SPECIAL")]
+	var is_campaign: bool = Wave.is_human_campaign_level(1)
+	var race_header: String = tr("WAVE_STATUS_COLUMN_RACE")
+	if is_campaign:
+		race_header = "来敌" if TranslationServer.get_locale().begins_with("zh") else "Vanguard"
+	text += "[cell][color=GOLD]%s[/color][/cell][cell][color=GOLD]%s[/color][/cell][cell][color=GOLD]%s[/color][/cell][cell][color=GOLD]%s[/color][/cell][cell][color=GOLD]%s[/color][/cell]" % [tr("WAVE_STATUS_COLUMN_LEVEL"), tr("WAVE_STATUS_COLUMN_SIZE"), race_header, tr("WAVE_STATUS_COLUMN_ARMOR"), tr("WAVE_STATUS_COLUMN_SPECIAL")]
 
 	for wave in wave_list:
 		var level: int = wave.get_level()
@@ -113,6 +120,9 @@ func _show_wave_list(wave_list: Array[Wave]):
 
 		if race == CreepCategory.enm.CHALLENGE:
 			race_string = "---"
+		elif is_campaign:
+			var army_name: String = Utils.get_colored_string(Wave.get_campaign_wave_name(level), CreepCategory.get_color(race))
+			race_string = "[hint=%s]%s[/hint]" % [CreepCategory.get_display_string(race), army_name]
 
 		var size_string: String = wave.get_creep_combination_string()
 

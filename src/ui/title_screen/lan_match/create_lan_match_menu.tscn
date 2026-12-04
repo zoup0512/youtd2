@@ -16,7 +16,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="VBoxContainer"]
 layout_mode = 2
 theme_type_variation = &"LabelLarge"
-text = "Choose game settings:"
+text = "HD_CREATE"
 
 [node name="MatchConfigPanel" parent="VBoxContainer" instance=ExtResource("2_g0u3e")]
 layout_mode = 2
@@ -31,12 +31,11 @@ alignment = 2
 
 [node name="CancelButton" type="Button" parent="VBoxContainer/HBoxContainer"]
 layout_mode = 2
-text = "Cancel"
+text = "CANCEL_BUTTON"
 
 [node name="CreateButton" type="Button" parent="VBoxContainer/HBoxContainer"]
 layout_mode = 2
-text = "Create
-"
+text = "HD_CREATE"
 
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/CancelButton" to="." method="_on_cancel_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/CreateButton" to="." method="_on_create_button_pressed"]

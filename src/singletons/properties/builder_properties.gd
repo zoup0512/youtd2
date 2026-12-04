@@ -69,6 +69,8 @@ func get_name_english(builder: int) -> String:
 
 
 func get_display_name(builder: int) -> String:
+	if HumanDefense.active() && HumanDefense.ROLES.has(builder):
+		return HumanDefense.ROLES[builder].name
 	var string_text_id: String = _get_property(builder, CsvProperty.DISPLAY_NAME)
 	var string: String = tr(string_text_id)
 
@@ -107,6 +109,8 @@ func get_icon_path(builder: int) -> String:
 
 
 func get_description(builder: int) -> String:
+	if HumanDefense.active() && HumanDefense.ROLES.has(builder):
+		return HumanDefense.ROLES[builder].description
 	var string_text_id: String = _get_property(builder, CsvProperty.DESCRIPTION)
 	var string: String = tr(string_text_id)
 

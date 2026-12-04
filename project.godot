@@ -10,13 +10,13 @@ config_version=5
 
 [application]
 
-config/name="YouTD 2"
-config/description="Discover the standalone sequel to the well-liked WC3 custom tower defense map, YouTD. This follow-up is thoughtfully crafted by the community, continuing the legacy of engaging tower defense gameplay."
-config/version="vDEV"
+config/name="人族无敌"
+config/description="选择职业，建造专属塔阵。与至多三名队友守住五十六波进攻。"
+config/version="1.0.0"
 run/main_scene="res://src/ui/title_screen/title_screen.tscn"
 config/features=PackedStringArray("4.3")
 boot_splash/bg_color=Color(0.141176, 0.141176, 0.141176, 1)
-boot_splash/image="res://assets/misc/icob_ultra_wide.png"
+boot_splash/show_image=false
 config/icon="res://assets/misc/icob_min.png"
 config/windows_native_icon="res://assets/misc/icob_min.ico"
 config/visible_spell_dummys=false
@@ -102,7 +102,7 @@ UidMaxTracker="*res://src/singletons/uid_max_tracker.gd"
 [debug]
 
 settings/stdout/print_fps=true
-settings/stdout/verbose_stdout=true
+settings/stdout/verbose_stdout=false
 gdscript/warnings/unused_signal=0
 gdscript/warnings/return_value_discarded=false
 gdscript/warnings/assert_always_false=0
@@ -190,7 +190,7 @@ ctrl={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://assets/texts/texts.zh.translation", "res://assets/texts/texts.en.translation", "res://assets/texts/texts.it.translation")
+locale/translations=PackedStringArray("res://assets/texts/texts.zh.translation", "res://assets/texts/texts.en.translation", "res://assets/texts/texts.it.translation", "res://src/ui/title_screen/alliance.en.po", "res://src/ui/title_screen/alliance.zh.po")
 
 [physics]
 

@@ -57,6 +57,10 @@ static func execute(action: Dictionary, player: Player, build_space: BuildSpace)
 
 
 static func verify(player: Player, build_space: BuildSpace, tower_id: int, mouse_pos: Vector2) -> bool:
+	if HumanDefense.active() && !TowerProperties.requirements_are_satisfied(tower_id, player):
+		Utils.add_ui_error(player, "该路线尚未解锁，或不属于你的职业。")
+		return false
+
 	var enough_resources: bool = BuildTower.enough_resources_for_tower(tower_id, player)
 
 	if !enough_resources:

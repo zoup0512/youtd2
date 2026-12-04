@@ -12,6 +12,9 @@ static func make(prev_tower_uid: int, new_tower_id: int) -> Action:
 
 
 static func verify(player: Player, prev_tower: Tower, new_tower_id: int) -> bool:
+	if HumanDefense.active():
+		return false
+
 	if prev_tower == null:
 		Utils.add_ui_error(player, Utils.tr("MESSAGE_FAIL_UPGRADE"))
 

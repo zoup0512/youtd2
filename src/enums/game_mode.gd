@@ -15,7 +15,7 @@ static var _string_map: Dictionary = {
 }
 
 static var _sell_ratio_map: Dictionary = {
-	GameMode.enm.BUILD: 0.5,
+	GameMode.enm.BUILD: 0.8,
 	GameMode.enm.RANDOM_WITH_UPGRADES: 0.75,
 	GameMode.enm.TOTALLY_RANDOM: 0.75,
 }
@@ -28,7 +28,7 @@ static func convert_to_string(type: GameMode.enm):
 static func convert_to_display_string(type: GameMode.enm):
 	var string: String
 	match type:
-		GameMode.enm.BUILD: string = Utils.tr("GAME_MODE_BUILD")
+		GameMode.enm.BUILD: string = Utils.tr("HD_CAMPAIGN")
 		GameMode.enm.RANDOM_WITH_UPGRADES: string = Utils.tr("GAME_MODE_RANDOM_WITH_UPGRADES")
 		GameMode.enm.TOTALLY_RANDOM: string = Utils.tr("GAME_MODE_TOTALLY_RANDOM")
 	
@@ -38,7 +38,7 @@ static func convert_to_display_string(type: GameMode.enm):
 static func convert_to_long_display_string(type: GameMode.enm):
 	var string: String
 	match type:
-		GameMode.enm.BUILD: string = Utils.tr("GAME_MODE_LONG_BUILD")
+		GameMode.enm.BUILD: string = Utils.tr("HD_CAMPAIGN")
 		GameMode.enm.RANDOM_WITH_UPGRADES: string = Utils.tr("GAME_MODE_LONG_RANDOM_WITH_UPGRADES")
 		GameMode.enm.TOTALLY_RANDOM: string = Utils.tr("GAME_MODE_LONG_TOTALLY_RANDOM")
 	

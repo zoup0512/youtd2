@@ -1,14 +1,14 @@
 [gd_scene load_steps=167 format=3 uid="uid://djkjsywbrlcmo"]
 
 [ext_resource type="PackedScene" uid="uid://cmcahg14hpv5j" path="res://src/creeps/instances/creep.tscn" id="1_yb17k"]
-[ext_resource type="Texture2D" uid="uid://3fls0dd5msho" path="res://assets/creeps/orc/normal/death_E.png" id="2_lwtan"]
-[ext_resource type="Texture2D" uid="uid://ceyrhdt7hrlvb" path="res://assets/creeps/orc/normal/death_N.png" id="3_ls6cr"]
-[ext_resource type="Texture2D" uid="uid://ca3nyf1hqvlca" path="res://assets/creeps/orc/normal/death_S.png" id="4_e3n44"]
-[ext_resource type="Texture2D" uid="uid://nh8ulueomejj" path="res://assets/creeps/orc/normal/death_W.png" id="5_hukkq"]
-[ext_resource type="Texture2D" uid="uid://dby3igs0d3hvn" path="res://assets/creeps/orc/normal/slow_run_E.png" id="6_l05kn"]
-[ext_resource type="Texture2D" uid="uid://bns6kclfij3yy" path="res://assets/creeps/orc/normal/slow_run_N.png" id="7_fyb51"]
-[ext_resource type="Texture2D" uid="uid://bshgy2yv32i6a" path="res://assets/creeps/orc/normal/slow_run_S.png" id="8_lonxs"]
-[ext_resource type="Texture2D" uid="uid://5hpj51wwf21h" path="res://assets/creeps/orc/normal/slow_run_W.png" id="9_l7nwh"]
+[ext_resource type="Texture2D" uid="uid://brodlil4ns7jk" path="res://resources/creeps/orc_normal/death_E.png" id="2_lwtan"]
+[ext_resource type="Texture2D" uid="uid://bwvmlfhu8742g" path="res://resources/creeps/orc_normal/death_N.png" id="3_ls6cr"]
+[ext_resource type="Texture2D" uid="uid://c34muw8hu2ip4" path="res://resources/creeps/orc_normal/death_S.png" id="4_e3n44"]
+[ext_resource type="Texture2D" uid="uid://ct51gg2d13tr7" path="res://resources/creeps/orc_normal/death_W.png" id="5_hukkq"]
+[ext_resource type="Texture2D" uid="uid://dsuhm3s4fcwmo" path="res://resources/creeps/orc_normal/slow_run_E.png" id="6_l05kn"]
+[ext_resource type="Texture2D" uid="uid://bctbor2tj0qke" path="res://resources/creeps/orc_normal/slow_run_N.png" id="7_fyb51"]
+[ext_resource type="Texture2D" uid="uid://c3vf1mbcij4ke" path="res://resources/creeps/orc_normal/slow_run_S.png" id="8_lonxs"]
+[ext_resource type="Texture2D" uid="uid://chxb4hqowhf7m" path="res://resources/creeps/orc_normal/slow_run_W.png" id="9_l7nwh"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ll3xp"]
 atlas = ExtResource("2_lwtan")
@@ -1152,17 +1152,17 @@ position = Vector2(0, -85)
 scale = Vector2(1.4, 1.4)
 sprite_frames = SubResource("SpriteFrames_qkl2r")
 animation = &"death_E"
-offset = Vector2(17.1429, 31.4286)
-sprite_sheets_dir = "res://assets/creeps/orc/normal"
+offset = Vector2(1.42857, 28.5714)
+sprite_sheets_dir = "res://resources/creeps/orc_normal"
 _animation_offset_map = {
-"death_E": Vector2(24, 44),
-"death_N": Vector2(51, 17),
-"death_S": Vector2(-52, 34),
-"death_W": Vector2(-24, 12),
-"slow_run_E": Vector2(19, 18),
-"slow_run_N": Vector2(27, 11),
-"slow_run_S": Vector2(-27, 17),
-"slow_run_W": Vector2(-19, 8)
+"death_E": Vector2(2, 40),
+"death_N": Vector2(27, 30),
+"death_S": Vector2(-27, 27),
+"death_W": Vector2(-2, 20),
+"slow_run_E": Vector2(-2, 29),
+"slow_run_N": Vector2(18, 28),
+"slow_run_S": Vector2(-18, 29),
+"slow_run_W": Vector2(2, 22)
 }
 
 [node name="HealthBar" parent="Visual" index="1"]
@@ -1170,4 +1170,4 @@ offset_top = -150.0
 offset_bottom = -141.0
 
 [node name="CollisionPolygon2D" parent="Visual/SelectionArea" index="0"]
-polygon = PackedVector2Array(-89, -166, 64, -163, 63, 6, -82, 7)
+polygon = PackedVector2Array(-89, -166, 64, -163, 79, -86, 79, -53, 63, 12, -82, 12)

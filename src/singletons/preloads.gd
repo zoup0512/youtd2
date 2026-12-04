@@ -51,6 +51,7 @@ const element_icons: Dictionary = {
 
 
 const creep_scenes: Dictionary = {
+	"Athena": preload("res://src/creeps/instances/athena.tscn"),
 	"OrcChampion": preload("res://src/creeps/instances/orc/orc_champion_creep.tscn"),
 	"OrcAir": preload("res://src/creeps/instances/orc/orc_air_creep.tscn"),
 	"OrcBoss": preload("res://src/creeps/instances/orc/orc_boss_creep.tscn"),

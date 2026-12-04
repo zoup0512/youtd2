@@ -21,6 +21,7 @@ var _size: CreepSize.enm
 var _category: CreepCategory.enm
 var _armor_type: ArmorType.enm
 var _current_path_index: int = 0
+var _visited_lane_ids: Array[int] = []
 var _facing_angle: float = 0.0
 var _spawn_level: int
 var _special_list: Array[int] = []
@@ -122,6 +123,7 @@ func update(delta: float):
 func set_properties(path: Path2D, player: Player, size: CreepSize.enm, armor_type: ArmorType.enm, race, health: float, armor: float, level: int):
 	set_player(player)
 	_path = path
+	_visited_lane_ids.assign([player.get_id()])
 	_size = size
 	_armor_type = armor_type
 	_category = race
@@ -150,6 +152,7 @@ func get_score(difficulty: Difficulty.enm, game_length: int, game_mode: GameMode
 	var difficulty_multiplier: float = difficulty_multiplier_map[difficulty]
 
 	const length_multiplier_map: Dictionary = {
+		Constants.WAVE_COUNT_HUMAN: 1.0,
 		Constants.WAVE_COUNT_TRIAL: 1.0,
 		Constants.WAVE_COUNT_FULL: 1.0,
 		Constants.WAVE_COUNT_NEVERENDING: 0.9,
@@ -173,6 +176,12 @@ func get_score(difficulty: Difficulty.enm, game_length: int, game_mode: GameMode
 
 
 func get_damage_to_portal() -> float:
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		match _size:
+			CreepSize.enm.CHALLENGE_BOSS, CreepSize.enm.CHALLENGE_MASS: return 0.0
+			CreepSize.enm.CHAMPION: return 3.0
+			CreepSize.enm.BOSS: return 5.0
+			_: return 1.0
 #	NOTE: final wave boss deals full damage to portal
 	var wave_count: int = Globals.get_wave_count()
 	var is_final_wave: bool = _spawn_level == wave_count
@@ -317,8 +326,16 @@ func _calculate_current_z_index() -> int:
 func _move(delta):
 	var path_is_over: bool = _current_path_index >= _path.get_curve().get_point_count()
 	if path_is_over:
+		if _enter_next_defense_lane():
+			return
 		_deal_damage_to_portal()
-		remove_from_game()
+		if !is_inside_tree():
+			return
+		if _must_defeat_to_finish():
+			_visited_lane_ids.clear()
+			_enter_defense_lane(get_player())
+		else:
+			remove_from_game()
 
 		return
 
@@ -339,9 +356,35 @@ func _move(delta):
 	set_unit_facing(new_facing_angle)
 
 
+func _enter_next_defense_lane() -> bool:
+	if Globals.get_team_mode() != TeamMode.enm.HUMAN_ALLIANCE || CreepSize.is_challenge(_size):
+		return false
+	var team: Team = get_player().get_team()
+	var defender: Player = team.get_next_defender(_visited_lane_ids.back(), _visited_lane_ids)
+	if defender == null:
+		return false
+
+	_enter_defense_lane(defender)
+	return true
+
+
+func _must_defeat_to_finish() -> bool:
+	return Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE && _spawn_level == Globals.get_wave_count() && _size == CreepSize.enm.BOSS
+
+
+func _enter_defense_lane(defender: Player):
+	_path = Utils.find_creep_path(defender, _size == CreepSize.enm.AIR)
+	_current_path_index = 1
+	_visited_lane_ids.append(defender.get_id())
+	set_position_wc3_2d(Utils.get_path_point_wc3(_path, 0))
+	set_unit_facing(_get_current_movement_angle())
+
+
 func _deal_damage_to_portal():
 	var damage_to_portal = get_damage_to_portal()
 	var damage_to_portal_string: String = Utils.format_percent(damage_to_portal / 100, 1)
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		damage_to_portal_string = str(int(damage_to_portal))
 	var damage_done: float = get_damage_done()
 	var damage_done_string: String = Utils.format_percent(damage_done, 2)
 	var creep_size: CreepSize.enm = get_size_including_challenge_sizes()
@@ -356,22 +399,23 @@ func _deal_damage_to_portal():
 		Messages.add_normal(player, tr("MESSAGE_FAILED_TO_KILL").format({CREEP_SIZE = creep_size_string.to_upper()}))
 
 	if damage_to_portal > 0:
-		Messages.add_normal(player, tr("MESSAGE_LOSE_LIVES").format({LOST_LIVES = damage_to_portal_string}))
+		var recipient: Player = null if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE else player
+		Messages.add_normal(recipient, tr("MESSAGE_LOSE_LIVES").format({LOST_LIVES = damage_to_portal_string}))
 
 #	NOTE: creeps still give partial score if they are not
 #	killed. Ratio depends on creep health.
-	if creep_score > 0:
+	if creep_score > 0 && !_must_defeat_to_finish():
 		player.add_score(creep_score)
 
 	var team: Team = player.get_team()
 
-	team.modify_lives(-damage_to_portal)
 	team.play_portal_damage_sfx()
 
 	var effect: int = Effect.create_simple_at_unit("res://src/effects/silence_area.tscn", self)
 	Effect.set_color(effect, Color8(90, 180, 250))
 	Effect.set_scale(effect, 1.5)
 
+	team.modify_lives(-damage_to_portal)
 	EventBus.portal_received_damage.emit()
 
 
@@ -454,7 +498,11 @@ func _on_health_changed():
 	_health_bar.ratio = health_ratio
 
 
-func _on_death(_event: Event):
+func _on_death(event: Event):
+	var source: Unit = event.get_target()
+	if Wave.is_human_campaign_level(_spawn_level) && source is Tower:
+		var killer: Player = source.get_player()
+		killer.get_team().profession_relics.on_creep_killed(self, killer)
 	var creep_score: float = get_score(Globals.get_difficulty(), Globals.get_wave_count(), Globals.get_game_mode())
 
 	if creep_score > 0:
@@ -560,6 +608,8 @@ func get_armor_type() -> ArmorType.enm:
 	return _armor_type
 
 func get_display_name() -> String:
+	if !CreepSize.is_challenge(_size) && Wave.is_human_campaign_level(_spawn_level):
+		return Wave.get_campaign_wave_name(_spawn_level)
 	return tr("CREEP_GENERIC_NAME")
 
 

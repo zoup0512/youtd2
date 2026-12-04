@@ -406,6 +406,7 @@ override.cfg
 *.ico
 *.jpg
 *.png
+!/resources/creeps/orc_normal/*.png
 *.psd
 *.webp
 

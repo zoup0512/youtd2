@@ -21,7 +21,7 @@ theme_override_constants/separation = 5
 [node name="Header" type="Label" parent="VBoxContainer"]
 layout_mode = 2
 theme_type_variation = &"LabelLarge"
-text = "Match lobby"
+text = "HD_LOBBY"
 horizontal_alignment = 1
 
 [node name="MatchConfigLabel" type="RichTextLabel" parent="VBoxContainer"]
@@ -34,7 +34,7 @@ layout_mode = 2
 
 [node name="HostAddressLabelLeft" type="Label" parent="VBoxContainer/HostAddressContainer"]
 layout_mode = 2
-text = "Host address:"
+text = "HD_ADDRESS"
 
 [node name="HostAddressLineEdit" type="LineEdit" parent="VBoxContainer/HostAddressContainer"]
 layout_mode = 2
@@ -44,7 +44,7 @@ expand_to_text_length = true
 
 [node name="Label" type="Label" parent="VBoxContainer"]
 layout_mode = 2
-text = "Connected players:"
+text = "HD_PLAYERS"
 
 [node name="PlayerList" type="ItemList" parent="VBoxContainer"]
 custom_minimum_size = Vector2(0, 200)
@@ -59,12 +59,12 @@ size_flags_horizontal = 8
 [node name="BackButton" type="Button" parent="VBoxContainer/HBoxContainer"]
 layout_mode = 2
 focus_mode = 0
-text = "Back"
+text = "CANCEL_BUTTON"
 
 [node name="StartButton" type="Button" parent="VBoxContainer/HBoxContainer"]
 layout_mode = 2
 focus_mode = 0
-text = "Start"
+text = "START_BUTTON"
 
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/StartButton" to="." method="_on_start_button_pressed"]

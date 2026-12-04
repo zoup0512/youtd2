@@ -92,6 +92,10 @@ func _ready():
 	for element in Element.get_list():
 		_element_level_map[element] = 0
 
+	if HumanDefense.active():
+		_gold_centi = HumanDefense.STARTING_GOLD * 100
+		_tomes = 0
+
 	_gold_centi += Config.cheat_gold() * 100
 	_tomes += Config.cheat_tomes()
 	_food_cap += Config.cheat_food_cap()
@@ -221,7 +225,14 @@ func wave_is_finished(level: int) -> bool:
 	return _is_dropped || _wave_spawner.wave_is_finished(level)
 
 
+func has_selected_builder() -> bool:
+	return !_have_placeholder_builder
+
+
 func set_builder(builder_id: int):
+	if HumanDefense.active() && !HumanDefense.ROLES.has(builder_id):
+		return
+
 	if !_have_placeholder_builder:
 		push_error("Player already has a builder. set_builder() should only be called once.")
 
@@ -238,6 +249,10 @@ func set_builder(builder_id: int):
 	builder.apply_to_player(self)
 
 	_have_placeholder_builder = false
+
+	if HumanDefense.active():
+		_tower_stash.clear()
+		_tower_stash.add_towers(HumanDefense.starting_towers(builder_id))
 
 	selected_builder.emit()
 
@@ -496,8 +511,10 @@ func modify_interest_rate(amount: float):
 	_interest_rate = _interest_rate + amount
 
 
-func enough_gold_for_tower(tower_id: int) -> bool:
+func enough_gold_for_tower(tower_id: int, preceding_tower_id: int = -1) -> bool:
 	var cost: float = TowerProperties.get_cost(tower_id)
+	if HumanDefense.active() && preceding_tower_id != -1:
+		cost -= TowerProperties.get_cost(preceding_tower_id)
 	var current_gold: float = get_gold()
 	var enough_gold: bool = cost <= current_gold
 
@@ -760,14 +777,16 @@ func drop():
 
 
 func _on_wave_spawner_wave_finished(level: int):
-	var upkeep: int = floori((20 + level * 2) * _income_rate)
+	var base_income: int = 32 + 10 * level if HumanDefense.active() else 20 + level * 2
+	var upkeep: int = floori(base_income * _income_rate)
 	var current_gold: int = _gold_centi / 100
 	var interest: int = floori(min(current_gold * _interest_rate, INTEREST_GAIN_MAX))
 	var income: int = upkeep + interest
 	var source_is_income: bool = true
 	add_gold(income, source_is_income)
 
-	add_tomes(KNOWLEDGE_TOMES_INCOME)
+	if !HumanDefense.active():
+		add_tomes(KNOWLEDGE_TOMES_INCOME)
 
 	_builder.apply_wave_finished_effect(self)
 
@@ -789,7 +808,7 @@ func _on_wave_spawner_wave_finished(level: int):
 	var current_tomes: int = get_tomes()
 	var too_many_tomes: bool = current_tomes >= Constants.TOMES_WARNING_THRESHOLD
 	var tome_warnings_are_stopped: bool = level >= Constants.WAVE_LEVEL_AFTER_WHICH_TOME_WARNINGS_STOP
-	if too_many_tomes && !tome_warnings_are_stopped:
+	if !HumanDefense.active() && too_many_tomes && !tome_warnings_are_stopped:
 		Messages.add_normal(self, tr("MESSAGE_UNSPENT_TOMES").format({TOME_COUNT = current_tomes}))
 
 	wave_finished.emit(level)

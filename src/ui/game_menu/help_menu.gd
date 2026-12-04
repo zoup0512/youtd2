@@ -24,6 +24,8 @@ func _ready():
 			continue
 		
 		tab.closed.connect(_on_tab_closed)
+		if HumanDefense.active() && String(tab.name) in ["HELP_MENU_TUTORIAL", "HELP_MENU_ADVANCED"]:
+			set_tab_hidden(get_tab_idx_from_control(tab), true)
 
 
 #########################

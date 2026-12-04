@@ -27,6 +27,7 @@ class_name GameScene extends Node
 @export var _range_checker: TowerPreview
 
 var _ui_input_is_enabled: bool = false
+var _first_wave_started: bool = false
 var _map: Map = null
 
 
@@ -46,6 +47,8 @@ func _ready():
 #	cases because big map makes the framerate worse,
 #	especially when playing in browser.
 	var player_mode: PlayerMode.enm = Globals.get_player_mode()
+	if player_mode == PlayerMode.enm.MULTIPLAYER && Globals.get_connect_type() == Globals.ConnectionType.ENET && !multiplayer.is_server():
+		multiplayer.server_disconnected.connect(_on_lan_host_disconnected)
 	match player_mode:
 		PlayerMode.enm.SINGLEPLAYER:
 			_map = _map_small
@@ -58,6 +61,8 @@ func _ready():
 			_map_small.queue_free()
 	
 	Globals._map = _map
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		_map.configure_alliance_lanes(Globals.get_game_peer_id_list().size())
 	
 	var camera_limits_polygon: Polygon2D = _map.get_camera_limits()
 	_camera_controller.set_camera_limits(camera_limits_polygon)
@@ -114,6 +119,8 @@ func _ready():
 	_hud.connect_to_local_player(local_player)
 	
 	var player_list: Array[Player] = PlayerManager.get_player_list()
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		_map.mark_alliance_lanes(player_list)
 
 	for player in player_list:
 		player.voted_ready.connect(_on_player_voted_ready)
@@ -121,11 +128,6 @@ func _ready():
 	for player in player_list:
 		var buildable_cells: Array[Vector2i] = _map.get_buildable_cells(player)
 		_build_space.set_buildable_cells(player, buildable_cells)
-	
-	if game_mode == GameMode.enm.BUILD:
-		for player in player_list:
-			var tower_stash: TowerStash = player.get_tower_stash()
-			tower_stash.add_all_towers()
 	
 	for player in player_list:
 		player.generate_waves()
@@ -137,7 +139,12 @@ func _ready():
 			var item_stash: ItemContainer = player.get_item_stash()
 			item_stash.add_item(item)
 
-	_game_start_timer.start(Constants.TIME_BEFORE_FIRST_WAVE)
+	if game_mode == GameMode.enm.BUILD:
+		for player in player_list:
+			player.selected_builder.connect(_prepare_alliance_if_ready)
+		PlayerManager.player_dropped.connect(func(_id): _prepare_alliance_if_ready())
+	else:
+		_game_start_timer.start(Constants.TIME_BEFORE_FIRST_WAVE)
 
 	_check_nodes_mapped_to_players()
 
@@ -300,6 +307,8 @@ func _setup_players():
 
 	for i in range(0, team_count):
 		var team: Team = Team.make(i)
+		if team_mode == TeamMode.enm.HUMAN_ALLIANCE:
+			team.enable_allow_shared_build_space()
 		_team_container.add_team(team)
 
 	var connection_type: Globals.ConnectionType = Globals.get_connect_type()
@@ -337,7 +346,22 @@ func _setup_players():
 			team.add_player(player)
 
 
+func _all_defenders_selected() -> bool:
+	var defenders := PlayerManager.get_undropped_player_list()
+	return !defenders.is_empty() && defenders.all(func(player: Player): return player.has_selected_builder())
+
+
+func _prepare_alliance_if_ready():
+	if !_first_wave_started && _game_start_timer.is_stopped() && _all_defenders_selected():
+		_game_start_timer.start(60.0)
+
+
 func _start_game():
+	if _first_wave_started:
+		return
+	if Globals.get_game_mode() == GameMode.enm.BUILD && !_all_defenders_selected():
+		return
+	_first_wave_started = true
 	_game_start_timer.stop()
 
 	var team_list: Array[Team] = _team_container.get_team_list()
@@ -798,12 +822,21 @@ func _on_player_selected_builder():
 	var game_mode_string: String = GameMode.convert_to_display_string(game_mode)
 	var local_player: Player = PlayerManager.get_local_player()
 
+	if game_mode == GameMode.enm.BUILD:
+		_hud.show_profession_towers()
+		Messages.add_normal(local_player, tr("HD_WELCOME"))
+		if PlayerManager.get_player_list().size() > 1:
+			Messages.add_normal(local_player, tr("HD_LEAKS"))
+			if !_all_defenders_selected():
+				Messages.add_normal(local_player, tr("HD_WAIT"))
+		return
+
 	Messages.add_normal(local_player, tr("MESSAGE_WELCOME_1"))
 	Messages.add_normal(local_player, tr("MESSAGE_WELCOME_2").format({WAVE_COUNT = wave_count, DIFFICULTY = difficulty_string, GAME_MODE = game_mode_string}))
 
 
 func _on_player_voted_ready():
-	var player_list: Array[Player] = PlayerManager.get_player_list()
+	var player_list: Array[Player] = PlayerManager.get_undropped_player_list()
 
 	var not_ready_player_list: Array[Player] = []
 	
@@ -885,8 +918,15 @@ func _on_player_requested_quit_to_title():
 
 func _quit_to_title():
 	_save_player_exp_on_quit()
+	# Removing living creeps during a voluntary exit must never award a win.
+	for team in _team_container.get_team_list():
+		team.close_match()
 	_cleanup_all_objects()
-	OnlineMatch.leave()
+	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	else:
+		OnlineMatch.leave()
 	get_tree().set_pause(false)
 #	NOTE: need to use load() here instead of preload()
 #	because preload() causes an error here since Godot
@@ -894,16 +934,22 @@ func _quit_to_title():
 	var title_screen_scene: PackedScene = load("res://src/ui/title_screen/title_screen.tscn")
 	get_tree().change_scene_to_packed(title_screen_scene)
 
+
+func _on_lan_host_disconnected():
+	# This signal arrives after ENet has invalidated the local peer ID. Stop
+	# consuming frames for the old room and remove it before opening the menu.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	for team in _team_container.get_team_list():
+		team.close_match()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	Globals.add_title_screen_notification("房主已离开，本场联机对局已结束。")
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://src/ui/title_screen/title_screen.tscn")
+
 func _on_tutorial_controller_tutorial_triggered(tutorial_id):
-#	NOTE: ignore tutorial triggers in build mode because
-#	tutorial is written for random mode and shouldn't show
-#	up in build mode. Don't ignore the trigger for intro
-#	because it's necessary to show it.
-	var game_mode: GameMode.enm = Globals.get_game_mode()
-	var game_mode_is_build: bool = game_mode == GameMode.enm.BUILD
-	if game_mode_is_build && tutorial_id != TutorialProperties.TutorialId.INTRO_FOR_BUILD_MODE:
+	if Globals.get_game_mode() == GameMode.enm.BUILD:
 		return
-	
+
 	var player_mode: PlayerMode.enm = Globals.get_player_mode()
 	var player_mode_is_single: bool = player_mode == PlayerMode.enm.SINGLEPLAYER
 	if !player_mode_is_single:

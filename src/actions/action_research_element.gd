@@ -22,6 +22,9 @@ static func execute(action: Dictionary, player: Player):
 
 
 static func verify(player: Player, element: Element.enm) -> bool:
+	if HumanDefense.active():
+		return false
+
 	var current_level: int = player.get_element_level(element)
 	var element_at_max: bool = current_level == player.get_max_element_level()
 

@@ -105,7 +105,7 @@ static func enough_resources_for_tower_only_gold_and_tomes(tower_id: int, player
 # which also costs 4 food, then food check will be okay
 # because end result will still be under food cap.
 static func enough_resources_for_tower(tower_id: int, player: Player, preceding_tower_id: int = -1) -> bool:
-	var enough_gold: bool = player.enough_gold_for_tower(tower_id)
+	var enough_gold: bool = player.enough_gold_for_tower(tower_id, preceding_tower_id)
 	var enough_tomes: bool = player.enough_tomes_for_tower(tower_id)
 	var enough_food: bool = player.enough_food_for_tower(tower_id, preceding_tower_id)
 	var enough_resources: bool = enough_gold && enough_tomes && enough_food
@@ -124,7 +124,7 @@ static func add_error_about_tower_only_gold_and_tomes(tower_id: int, player: Pla
 
 
 static func add_error_about_building_tower(tower_id: int, player: Player, preceding_tower_id: int = -1):
-	var enough_gold: bool = player.enough_gold_for_tower(tower_id)
+	var enough_gold: bool = player.enough_gold_for_tower(tower_id, preceding_tower_id)
 	var enough_tomes: bool = player.enough_tomes_for_tower(tower_id)
 	var enough_food: bool = player.enough_food_for_tower(tower_id, preceding_tower_id)
 

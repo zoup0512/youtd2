@@ -45,12 +45,18 @@ func _ready():
 	ButtonTooltip.setup_tooltip_instances(_button_tooltip_top, _button_tooltip_bottom)
 
 	var showed_one_time_help_popup: bool = Settings.get_bool_setting(Settings.SHOWED_ONE_TIME_HELP_POPUP)
-	_one_time_help_popup.visible = !showed_one_time_help_popup
+	var profession_mode := Globals.get_game_mode() == GameMode.enm.BUILD
+	_one_time_help_popup.visible = !showed_one_time_help_popup && !profession_mode
+	$MarginContainer7/MarginContainer4/VBoxContainer/ElementsMenuButton.visible = !profession_mode
 
 
 #########################
 ###       Public      ###
 #########################
+
+func show_profession_towers():
+	_tower_stash_button.set_pressed(true)
+
 
 func set_multiplayer_pause_indicator_visible(value: bool):
 	_multiplayer_pause_indicator.visible = value
@@ -161,6 +167,11 @@ func connect_to_local_player(local_player: Player):
 
 	var local_team: Team = local_player.get_team()
 	local_team.game_lose.connect(_on_local_game_lose)
+	if Globals.get_game_mode() == GameMode.enm.BUILD:
+		local_team.game_win.connect(func():
+			_game_over_label.text = "[center][color=gold]%s[/color][/center]" % tr("HD_VICTORY")
+			_game_over_label.show()
+		)
 
 
 func set_game_start_timer(timer: ManualTimer):
@@ -235,6 +246,8 @@ func _on_unit_menu_details_pressed():
 
 
 func _on_local_game_lose():
+	if Globals.get_game_mode() == GameMode.enm.BUILD:
+		_game_over_label.text = "[center]%s[/center]" % tr("HD_LOSS")
 	_game_over_label.show()
 
 

@@ -17,7 +17,7 @@ theme_override_constants/separation = 5
 [node name="Label" type="Label" parent="VBoxContainer"]
 layout_mode = 2
 theme_type_variation = &"LabelLarge"
-text = "LAN Multiplayer"
+text = "HD_LAN"
 horizontal_alignment = 1
 
 [node name="GridContainer" type="GridContainer" parent="VBoxContainer"]
@@ -44,7 +44,7 @@ theme_override_constants/separation = 10
 
 [node name="Label" type="Label" parent="VBoxContainer/GridContainer/PanelContainer2/MarginContainer/HBoxContainer"]
 layout_mode = 2
-text = "IP Address:"
+text = "HD_ADDRESS"
 
 [node name="Address Edit" type="LineEdit" parent="VBoxContainer/GridContainer/PanelContainer2/MarginContainer/HBoxContainer"]
 layout_mode = 2
@@ -56,16 +56,16 @@ layout_mode = 2
 [node name="JoinButton" type="Button" parent="VBoxContainer/GridContainer/VBoxContainer"]
 layout_mode = 2
 focus_mode = 0
-text = "Join"
+text = "HD_JOIN"
 
 [node name="CreateButton" type="Button" parent="VBoxContainer/GridContainer/VBoxContainer"]
 layout_mode = 2
-text = "Create"
+text = "HD_CREATE"
 
 [node name="CancelButton" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 8
-text = "Cancel"
+text = "CANCEL_BUTTON"
 
 [connection signal="pressed" from="VBoxContainer/GridContainer/VBoxContainer/JoinButton" to="." method="_on_join_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/GridContainer/VBoxContainer/CreateButton" to="." method="_on_create_button_pressed"]

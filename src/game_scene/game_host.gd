@@ -240,7 +240,7 @@ func _update_state_running():
 		var peer_id: int = player.get_peer_id()
 		var timeslots_to_send: Dictionary = _player_timeslot_send_queue[player_id]
 
-		if timeslots_to_send.is_empty():
+		if timeslots_to_send.is_empty() || !_can_send_to(peer_id):
 			continue
 
 		_game_client.receive_timeslots.rpc_id(peer_id, timeslots_to_send)
@@ -250,7 +250,7 @@ func _save_timeslot():
 	var timeslot: Array = _in_progress_timeslot.duplicate()
 	_in_progress_timeslot.clear()
 
-	var player_list: Array[Player] = PlayerManager.get_player_list()
+	var player_list: Array[Player] = PlayerManager.get_undropped_player_list()
 
 	for player in player_list:
 		var player_id: int = player.get_id()
@@ -337,7 +337,8 @@ func _verify_checksums(tick: int):
 		# Notify all clients to send their detailed checksum data
 		for player in player_list:
 			var peer_id: int = player.get_peer_id()
-			_game_client.receive_desync_notification.rpc_id(peer_id, tick)
+			if _can_send_to(peer_id):
+				_game_client.receive_desync_notification.rpc_id(peer_id, tick)
 
 
 func _log_desync_detected(tick: int, authority_player: Player, desynced_players: Array[String], player_to_checksum: Dictionary):
@@ -673,6 +674,11 @@ func _get_player_name_list(player_list: Array[Player]) -> Array[String]:
 ###     Callbacks     ###
 #########################
 
+func _can_send_to(peer_id: int) -> bool:
+	# A player may have left the room before the host confirms the drop.
+	return peer_id == multiplayer.get_unique_id() || multiplayer.get_peers().has(peer_id)
+
+
 func _on_players_created():
 	if !multiplayer.is_server():
 		return
@@ -708,7 +714,8 @@ func _on_alive_check_timer_timeout():
 		for player in lagging_players:
 			var peer_id: int = player.get_peer_id()
 
-			_game_client.receive_alive_check.rpc_id(peer_id)
+			if _can_send_to(peer_id):
+				_game_client.receive_alive_check.rpc_id(peer_id)
 	else:
 		_state = HostState.RUNNING
 
@@ -727,6 +734,8 @@ func _on_host_requested_drop_lagging_players():
 		# todo: handle non-enet also
 		for player in PlayerManager.get_undropped_player_list():
 			var peer_id = player.get_peer_id()
+			if !_can_send_to(peer_id):
+				continue
 			for to_drop in lagging_players:
 				Globals._enet_peer_id_to_player_name[to_drop.get_peer_id()] = "<DISCONNECTED>"
 				_game_client.receive_drop_player_notification.rpc_id(peer_id, to_drop.get_id())

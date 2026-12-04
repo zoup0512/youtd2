@@ -3,7 +3,7 @@ class_name TowerStashMenu extends PanelContainer
 
 enum FilterType {
 	RARITY,
-	ELEMENT
+	PROFESSION
 }
 
 
@@ -35,12 +35,13 @@ var _filter_type: FilterType = FilterType.RARITY
 # amount of towers is randomly distributed after each wave.
 func _ready():
 	if Globals.get_game_mode() == GameMode.enm.BUILD:
-		_filter_type = TowerStashMenu.FilterType.ELEMENT
+		_filter_type = FilterType.PROFESSION
+		$MarginContainer2/TitleLabel.text = "职业兵营"
 	else:
 		_filter_type = TowerStashMenu.FilterType.RARITY
 
 	_rarity_filter.visible = _filter_type == FilterType.RARITY
-	_element_filter.visible = _filter_type == FilterType.ELEMENT
+	_element_filter.hide()
 	
 	_update_button_visibility()
 
@@ -59,6 +60,7 @@ func connect_to_local_player(local_player: Player):
 
 	var tower_stash: TowerStash = local_player.get_tower_stash()
 	tower_stash.changed.connect(_on_tower_stash_changed)
+	_on_tower_stash_changed()
 
 	
 #########################
@@ -94,17 +96,15 @@ func _unlock_tower_buttons_if_possible():
 
 func _update_button_visibility():
 	var selected_rarity_list: Array[Rarity.enm] = _rarity_filter.get_filter()
-	var selected_element: Element.enm = _element_filter.get_element()
 	
 	for tower_button in _button_list:
 		var tower_id: int = tower_button.get_tower_id()
 		var rarity: Rarity.enm = TowerProperties.get_rarity(tower_id)
-		var element: Element.enm = TowerProperties.get_element(tower_id)
 		
 		var filter_match: bool
 		match _filter_type:
 			FilterType.RARITY: filter_match = selected_rarity_list.has(rarity)
-			FilterType.ELEMENT: filter_match = selected_element == element
+			FilterType.PROFESSION: filter_match = true
 		
 		tower_button.visible = filter_match
 		
@@ -114,7 +114,7 @@ func _update_button_visibility():
 			visible_tower_count += 1
 	
 	var current_background_count: int = _background_grid.get_child_count()
-	var min_background_count: int = ROW_COUNT * COLUMN_COUNT
+	var min_background_count: int = COLUMN_COUNT if HumanDefense.active() else ROW_COUNT * COLUMN_COUNT
 	var expected_background_count: int = ceili(visible_tower_count / float(COLUMN_COUNT)) * COLUMN_COUNT
 	expected_background_count = max(expected_background_count, min_background_count)
 	
@@ -148,6 +148,9 @@ func _on_tower_stash_changed():
 
 	tower_list.sort_custom(
 		func(a, b) -> bool:
+			if HumanDefense.active():
+				var routes: Array = HumanDefense.starting_towers(local_player.get_builder().get_id())
+				return routes.find(a) < routes.find(b)
 			var rarity_a: Rarity.enm = TowerProperties.get_rarity(a)
 			var rarity_b: Rarity.enm = TowerProperties.get_rarity(b)
 			var cost_a: int = TowerProperties.get_cost(a)
@@ -211,7 +214,7 @@ func _on_element_filter_element_changed():
 	_update_button_visibility()
 
 
-func _on_element_level_changed():
+func _on_element_level_changed(_element: int = -1):
 	_unlock_tower_buttons_if_possible()
 
 

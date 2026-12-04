@@ -23,6 +23,8 @@ func _ready() -> void:
 	_generic_tab.set_item_type_filters_visible(false)
 	
 	var tower_id_list: Array = TowerProperties.get_tower_id_list()
+	if HumanDefense.active():
+		tower_id_list = tower_id_list.filter(func(id): return HumanDefense.ROUTES.has(TowerProperties.get_family(id)))
 	
 #	This sort groups towers by element, rarity and family
 	tower_id_list.sort_custom(
@@ -72,6 +74,8 @@ func _ready() -> void:
 		var tower_id: int = button.get_tower_id()
 		var tower_name: String = TowerProperties.get_display_name(tower_id)
 		var searchable_name: String = EncyclopediaTowers.make_searchable_string(tower_name)
+		if HumanDefense.active():
+			searchable_name += _profession_name(tower_id)
 		var element: Element.enm = TowerProperties.get_element(tower_id)
 		var rarity: Rarity.enm = TowerProperties.get_rarity(tower_id)
 		
@@ -165,6 +169,14 @@ func _get_text_for_tower(tower_id: int) -> String:
 ###     Callbacks     ###
 #########################
 
+func _profession_name(tower_id: int) -> String:
+	var family := TowerProperties.get_family(tower_id)
+	for role in HumanDefense.ROLES.values():
+		if role.towers.has(family):
+			return role.name
+	return ""
+
+
 func _on_button_pressed(tower_id: int):
 	_generic_tab.set_selected_tower_id(tower_id)
 	
@@ -172,6 +184,9 @@ func _on_button_pressed(tower_id: int):
 	_generic_tab.set_selected_name(tower_name)
 	
 	var text: String = _get_text_for_tower(tower_id)
+	if HumanDefense.active():
+		var wave := HumanDefense.unlock_wave(TowerProperties.get_family(tower_id), TowerProperties.get_tier(tower_id))
+		text = "[color=gold]%s · %s[/color]\n\n%s" % [_profession_name(tower_id), tr("HD_UNLOCK") % wave, text]
 	_generic_tab.set_info_text(text)
 
 

@@ -1,18 +1,19 @@
 class_name Team extends Node
 
-# Represents the player's team. In singleplayer, the player
-# simply has a team. In multiplayer it can be 1-2 players
-# per team.
+# Holds the shared defense state for the players on a team.
 
 
 signal started_first_wave()
 signal game_lose()
 signal game_win()
 signal level_changed()
+signal lives_changed()
 
+var profession_relics = preload("res://src/player/profession_relics.gd").new()
 
 const PORTAL_DAMAGE_SFX_COOLDOWN: float = 0.5
 const START_WAVE_ACTION_COOLDOWN: float = 2.0
+const ALLIANCE_STARTING_LIVES: int = 50
 
 
 var _id: int = -1
@@ -37,19 +38,23 @@ func get_players() -> Array[Player]:
 
 
 func get_wave_is_in_progress() -> bool:
-	var wave_is_in_progress: bool = false
-
 	for player in _player_list:
-		if player.wave_is_in_progress():
-			wave_is_in_progress = true
+		if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+			if !player.wave_is_finished(_level):
+				return true
+		elif player.wave_is_in_progress():
+			return true
 
-			break
-
-	return wave_is_in_progress
+	return false
 
 
 func finished_the_game() -> bool:
 	return _finished_the_game
+
+
+func close_match():
+	_finished_the_game = true
+	_next_wave_timer.stop()
 
 
 func get_next_wave_timer() -> ManualTimer:
@@ -62,6 +67,11 @@ func start_first_wave():
 
 
 func start_next_wave():
+	if _finished_the_game:
+		return
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE && get_wave_is_in_progress():
+		return
+
 	var reached_last_wave: bool = _level == Globals.get_wave_count()
 	var game_is_neverending: bool = Globals.game_is_neverending()
 
@@ -80,13 +90,35 @@ func add_player(player: Player):
 	player.wave_finished.connect(_on_player_wave_finished)
 
 func remove_player(player: Player):
-	var found_player_index = -1
-	for i in _player_list.size():
-		if _player_list[i].get_id() == player.get_id():
-			found_player_index = i
+	if !_player_list.has(player):
+		return
+	_player_list.erase(player)
 
-	if (found_player_index != -1):
-		_player_list.remove_at(found_player_index)
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		# A departed slot no longer spawns or holds the team in a cleared wave.
+		player.wave_finished.disconnect(_on_player_wave_finished)
+		player.wave_spawned.disconnect(_on_player_wave_spawned)
+		player.emit_game_lose_signal()
+		for creep in Utils.get_creep_list():
+			if creep.get_player() == player:
+				creep.remove_from_game()
+		if !_player_list.is_empty() && !get_wave_is_in_progress():
+			_on_player_wave_finished(_level)
+
+
+func get_next_defender(current_lane_id: int, visited_lane_ids: Array[int]) -> Player:
+	# Player IDs are sorted in the host's agreed slot order. Wrap once,
+	# skipping lanes this creep already crossed and players who left.
+	var first_unvisited: Player = null
+	for player in _player_list:
+		var lane_id: int = player.get_id()
+		if visited_lane_ids.has(lane_id):
+			continue
+		if lane_id > current_lane_id:
+			return player
+		if first_unvisited == null:
+			first_unvisited = player
+	return first_unvisited
 
 func get_id() -> int:
 	return _id
@@ -94,21 +126,33 @@ func get_id() -> int:
 
 # NOTE: Team.getLivesPercent() in JASS
 func get_lives_percent() -> float:
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		return _lives * 100.0 / ALLIANCE_STARTING_LIVES
+	return _lives
+
+
+func get_lives_remaining() -> float:
 	return _lives
 
 
 func get_lives_string() -> String:
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		return "%d / %d" % [roundi(_lives), ALLIANCE_STARTING_LIVES]
 	var lives_string: String = Utils.format_percent(floori(_lives) / 100.0, 2)
 
 	return lives_string
 
 
 func modify_lives(amount: float):
-	_lives = max(0.0, _lives + amount)
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		_lives = clampi(roundi(_lives + amount), 0, ALLIANCE_STARTING_LIVES)
+	else:
+		_lives = max(0.0, _lives + amount)
 
 	if Config.unlimited_portal_lives() && _lives == 0:
 		_lives = 1
 
+	lives_changed.emit()
 	var out_of_lives: bool = _lives <= 0
 
 	if out_of_lives && !_finished_the_game:
@@ -246,7 +290,7 @@ func _do_game_win():
 		game_win_message = tr("MESSAGE_GAME_WIN_NORMAL")
 
 	for player in _player_list:
-		Messages.add_normal(PlayerManager.get_local_player(), game_win_message)
+		Messages.add_normal(player, game_win_message)
 
 	if is_local():
 		convert_local_player_score_to_exp()
@@ -413,5 +457,7 @@ func _on_player_wave_finished(level: int):
 static func make(id: int) -> Team:
 	var team: Team = Preloads.team_scene.instantiate()
 	team._id = id
+	if Globals.get_team_mode() == TeamMode.enm.HUMAN_ALLIANCE:
+		team._lives = ALLIANCE_STARTING_LIVES
 
 	return team

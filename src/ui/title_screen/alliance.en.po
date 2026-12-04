@@ -1,0 +1,97 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "HD_CAPTION"
+msgstr "Cooperative tower defense"
+
+msgid "HD_SINGLE"
+msgstr "Solo campaign"
+
+msgid "HD_MULTI"
+msgstr "Multiplayer"
+
+msgid "HD_CAMPAIGN"
+msgstr "Human Alliance"
+
+msgid "HD_WAVES"
+msgstr "Standard · 56 waves"
+
+msgid "HD_OBJECTIVE"
+msgstr "Objective"
+
+msgid "HD_FINAL"
+msgstr "Defeat Athena"
+
+msgid "TEAM_MODE_HUMAN_ALLIANCE"
+msgstr "Allied defense · 1–4 players"
+
+msgid "HD_LAN"
+msgstr "LAN defense"
+
+msgid "HD_ADDRESS"
+msgstr "Host address"
+
+msgid "HD_JOIN"
+msgstr "Join room"
+
+msgid "HD_CREATE"
+msgstr "Create room"
+
+msgid "HD_LOBBY"
+msgstr "Defense lobby"
+
+msgid "HD_PLAYERS"
+msgstr "Defenders in room"
+
+msgid "HD_WELCOME"
+msgstr "Choose a tower from your roster and place it beside the road. Select a built tower to upgrade it."
+
+msgid "HD_LEAKS"
+msgstr "An escapee enters the next allied lane with its remaining health. The last gate costs the whole team lives."
+
+msgid "HD_WAIT"
+msgstr "Waiting for all defenders to choose a profession."
+
+msgid "HD_LAN_FAIL"
+msgstr "Could not reach the host. Check the address and use the same game version."
+
+msgid "HD_VICTORY"
+msgstr "Victory · The bastion stands"
+
+msgid "HD_LOSS"
+msgstr "Defeat · The bastion has fallen"
+
+msgid "HD_ATHENA"
+msgstr "Athena"
+
+msgid "HD_UNLOCK"
+msgstr "Wave %d"
+
+msgid "HD_ROSTER"
+msgstr "Choosing a profession"
+
+msgid "HD_ROSTER_TEXT"
+msgstr "Choose one profession for the whole match. Your first two tower families are immediately available. The third opens on wave 8. Click a tower card and then a free tile beside a road. Select the built tower to read its skills or buy its next tier."
+
+msgid "HD_ECON"
+msgstr "Gold and upgrades"
+
+msgid "HD_ECON_TEXT"
+msgstr "Each defender begins with 180 gold. Kills and wave income pay for building and upgrading. Selling returns 80% of the tower cost. Hover over a tower card to see its unlock wave and price."
+
+msgid "HD_RELAY"
+msgstr "Covering another lane"
+
+msgid "HD_RELAY_TEXT"
+msgstr "Enemies leave your lane with their remaining health and enter the next allied lane. Build on allied land to cover a weak corner. After passing the entire team, a regular leak costs 1 shared life, a champion 3 and a boss 5."
+
+msgid "HD_SET"
+msgstr "Profession sets"
+
+msgid "HD_SET_TEXT"
+msgstr "Kills from wave 4 can drop relics. More pieces open on waves 10 and 16. A piece goes to an eligible teammate who still needs it. A complete three-piece set grants a permanent profession aura to that defender’s towers. Check the set counter beside your resources."
+
+msgid "HD_ATHENA_TEXT"
+msgstr "Defeat Athena on wave 56. Every defender shares 50 gate lives. Athena survives a full circuit and keeps the wounds your team inflicted. Defeat her before the gates fall."

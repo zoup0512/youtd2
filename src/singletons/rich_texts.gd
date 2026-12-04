@@ -133,7 +133,7 @@ func get_research_level_label(element: Element.enm, player: Player) -> String:
 	return text
 
 
-func get_tower_text(tower_id: int, player: Player) -> String:
+func get_tower_text(tower_id: int, player: Player, previous_id: int = -1) -> String:
 	var description: String = TowerProperties.get_description(tower_id)
 	var author: String = TowerProperties.get_author(tower_id)
 	var element: Element.enm = TowerProperties.get_element(tower_id)
@@ -150,9 +150,11 @@ func get_tower_text(tower_id: int, player: Player) -> String:
 	var requirements_text = get_tower_requirements_text(tower_id, player)
 	var display_name: String = TowerProperties.get_display_name(tower_id)
 	var gold_cost: int = TowerProperties.get_cost(tower_id)
+	if HumanDefense.active() && previous_id != -1:
+		gold_cost -= TowerProperties.get_cost(previous_id)
 	var tome_cost: int = TowerProperties.get_tome_cost(tower_id)
 	var food_cost: int = TowerProperties.get_food_cost(tower_id)
-	var gold_cost_ok: bool = player.enough_gold_for_tower(tower_id)
+	var gold_cost_ok: bool = player.enough_gold_for_tower(tower_id, previous_id)
 	var tome_cost_ok: bool = player.enough_tomes_for_tower(tower_id)
 	var food_cost_ok: bool = player.enough_food_for_tower(tower_id)
 	var gold_cost_string: String = get_colored_requirement_number(gold_cost, gold_cost_ok)
@@ -268,6 +270,13 @@ func get_tower_requirements_text(tower_id: int, player: Player) -> String:
 
 	if requirements_are_satisfied:
 		return ""
+
+	if HumanDefense.active():
+		var family: int = TowerProperties.get_family(tower_id)
+		var role_id: int = player.get_builder().get_id()
+		if !HumanDefense.starting_towers(role_id).has(family):
+			return "[color=ORANGE]需要对应职业[/color]"
+		return "[color=ORANGE]团队到达第 %d 波解锁[/color]" % TowerProperties.get_required_wave_level(tower_id)
 
 	var required_wave_level: int = TowerProperties.get_required_wave_level(tower_id)
 	var wave_level_ok: bool = TowerProperties.wave_level_foo(tower_id, player)

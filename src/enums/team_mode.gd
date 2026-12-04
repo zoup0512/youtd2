@@ -7,23 +7,27 @@ class_name TeamMode extends Node
 enum enm {
 	ONE_PLAYER_PER_TEAM,
 	TWO_PLAYERS_PER_TEAM,
+	HUMAN_ALLIANCE,
 }
 
 static var _string_map: Dictionary = {
 	TeamMode.enm.ONE_PLAYER_PER_TEAM: "ffa",
 	TeamMode.enm.TWO_PLAYERS_PER_TEAM: "coop",
+	TeamMode.enm.HUMAN_ALLIANCE: "human_alliance",
 }
 
 
 static var _player_count_max_map: Dictionary = {
 	TeamMode.enm.ONE_PLAYER_PER_TEAM: 4,
 	TeamMode.enm.TWO_PLAYERS_PER_TEAM: 8,
+	TeamMode.enm.HUMAN_ALLIANCE: 4,
 }
 
 
 static var _player_count_per_team_map: Dictionary = {
 	TeamMode.enm.ONE_PLAYER_PER_TEAM: 1,
 	TeamMode.enm.TWO_PLAYERS_PER_TEAM: 2,
+	TeamMode.enm.HUMAN_ALLIANCE: 4,
 }
 
 
@@ -47,6 +51,7 @@ static func convert_to_display_string(type: TeamMode.enm):
 	match type:
 		TeamMode.enm.ONE_PLAYER_PER_TEAM: string = Utils.tr("TEAM_MODE_FFA")
 		TeamMode.enm.TWO_PLAYERS_PER_TEAM: string = Utils.tr("TEAM_MODE_COOP")
+		TeamMode.enm.HUMAN_ALLIANCE: string = Utils.tr("TEAM_MODE_HUMAN_ALLIANCE")
 
 	return string
 

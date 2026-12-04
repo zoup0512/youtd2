@@ -81,7 +81,7 @@ var _default_value_map: Dictionary = {
 	DISPLAY_MODE: DisplayMode.enm.FULLSCREEN as float,
 	MISSION_STATUS: {},
 	SHOWED_ONE_TIME_HELP_POPUP: false,
-	LANGUAGE: OS.get_locale_language(),
+	LANGUAGE: "zh",
 }
 
 

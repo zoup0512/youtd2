@@ -24,6 +24,8 @@ var _peer_id_to_player_name_map: Dictionary = {}
 
 func _ready():
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_connection_failed)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
@@ -121,6 +123,14 @@ func _determine_host_address() -> String:
 ###     Callbacks     ###
 #########################
 
+func _on_connection_failed():
+	if !_multiplayer_peer_is_enet():
+		return
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	_title_screen.switch_to_tab(TitleScreen.Tab.LAN_CONNECT_MENU)
+	Utils.show_popup_message(self, tr("GENERIC_ERROR_TITLE"), tr("HD_LAN_FAIL"))
+
+
 func _on_connected_to_server():
 	if !_multiplayer_peer_is_enet():
 		return
@@ -203,6 +213,7 @@ func _on_lan_lobby_menu_start_pressed():
 	peer_id_list.append_array(multiplayer.get_peers())
 	peer_id_list.sort()
 
+	multiplayer.multiplayer_peer.refuse_new_connections = true
 	_title_screen.start_game.rpc(PlayerMode.enm.MULTIPLAYER, game_length, game_mode, difficulty, team_mode, origin_seed, Globals.ConnectionType.ENET, peer_id_list, _peer_id_to_player_name_map)
 
 
@@ -214,7 +225,8 @@ func _on_lan_connect_menu_join_pressed():
 		
 		return
 	
-	_connect_to_lobby(address)
+	if !_connect_to_lobby(address.strip_edges()):
+		return
 	
 	_title_screen.switch_to_tab(TitleScreen.Tab.LAN_LOBBY)
 
@@ -226,3 +238,5 @@ func _on_lan_connect_menu_join_pressed():
 # connection when leaving lobby menu
 func _on_lan_lobby_menu_back_pressed():
 	multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	_peer_id_to_player_name_map.clear()

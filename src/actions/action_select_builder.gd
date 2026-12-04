@@ -13,7 +13,7 @@ static func make(builder_id_arg: int) -> Action:
 static func execute(action: Dictionary, player: Player):
 	var builder_id: int = action[Action.Field.BUILDER_ID]
 
-	var verify_ok: bool = ActionSelectBuilder.verify(player)
+	var verify_ok: bool = ActionSelectBuilder.verify(player, builder_id)
 	if !verify_ok:
 		return
 	
@@ -24,12 +24,11 @@ static func execute(action: Dictionary, player: Player):
 		EventBus.player_selected_builder.emit()
 
 
-static func verify(player: Player) -> bool:
-	var builder_already_selected: bool = player.get_builder() != null
-
-	if !builder_already_selected:
+static func verify(player: Player, builder_id: int) -> bool:
+	if player.has_selected_builder():
 		Utils.add_ui_error(player, Utils.tr("MESSAGE_ALREADY_SELECTED_BUILDER"))
-
 		return false
 
-	return true
+	if HumanDefense.active():
+		return HumanDefense.ROLES.has(builder_id)
+	return BuilderProperties.get_id_list().has(builder_id)

@@ -34,6 +34,15 @@ func _ready():
 #########################
 
 func get_sprite(tower_id: int) -> Sprite2D:
+	if HumanDefense.active() && TowerProperties.get_family(tower_id) == 5:
+		var archer := Sprite2D.new()
+		# The bowman and skull are composed from the game's Forest Archer and
+		# Buried Soul atlases. The card and unit use the same silhouette.
+		archer.texture = TowerProperties.get_icon(tower_id)
+		archer.scale = Vector2.ONE * (0.64 + 0.03 * TowerProperties.get_tier(tower_id))
+		archer.offset = Vector2(-20.0, -80.0)
+		return archer
+	tower_id = TowerProperties.get_visual_id(tower_id)
 	if !_sprite_scene_map.has(tower_id):
 		_load_tower_sprite_scene(tower_id)
 

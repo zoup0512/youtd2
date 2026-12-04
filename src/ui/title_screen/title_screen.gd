@@ -41,6 +41,9 @@ func _ready():
 	_quit_button.visible = OS.has_feature("pc")
 	_spacer_before_quit_button.visible = OS.has_feature("pc")
 	
+	_tab_container.tab_changed.connect(_position_menu)
+	_position_menu(_tab_container.current_tab)
+
 	var notification_list: Array[String] = Globals.get_title_screen_notification_list()
 	
 	if !notification_list.is_empty():
@@ -56,12 +59,22 @@ func _ready():
 ###       Public      ###
 #########################
 
+func _position_menu(tab_index: int):
+	var center_x := 0.24 if tab_index == Tab.MAIN else 0.5
+	_tab_container.anchor_left = center_x
+	_tab_container.anchor_right = center_x
+	_tab_container.offset_left = -265.0
+	_tab_container.offset_right = 265.0
+	_tab_container.offset_top = -400.0 if tab_index == Tab.MAIN else -210.0
+	_tab_container.offset_bottom = 400.0 if tab_index == Tab.MAIN else 210.0
+
+
 func switch_to_tab(tab: TitleScreen.Tab):
 	_tab_container.current_tab = tab
 
 
 # NOTE: this function transitions the game from title screen to game scene. Can be called either by client itself or the host if the game is in multiplayer mode.
-@rpc("any_peer", "call_local", "reliable")
+@rpc("authority", "call_local", "reliable")
 func start_game(player_mode: PlayerMode.enm, wave_count: int, game_mode: GameMode.enm, difficulty: Difficulty.enm, team_mode: TeamMode.enm, origin_seed: int, connection_type: Globals.ConnectionType, peer_id_list: Array, player_name_map: Dictionary):
 #	NOTE: save game settings into globals so that GameScene
 #	can access them
@@ -107,21 +120,13 @@ func _on_credits_button_pressed():
 
 func _on_configure_singleplayer_menu_start_button_pressed():
 	var difficulty: Difficulty.enm = _configure_singleplayer_menu.get_difficulty()
-	var game_length: int = _configure_singleplayer_menu.get_game_length()
-	var game_mode: GameMode.enm = _configure_singleplayer_menu.get_game_mode()
-	var team_mode: TeamMode.enm = TeamMode.enm.ONE_PLAYER_PER_TEAM
 	var origin_seed: int = randi()
-
-	var difficulty_string: String = Difficulty.convert_to_string(difficulty)
-	var game_mode_string: String = GameMode.convert_to_string(game_mode)
-	Settings.set_setting(Settings.CACHED_GAME_DIFFICULTY, difficulty_string)
-	Settings.set_setting(Settings.CACHED_GAME_MODE, game_mode_string)
-	Settings.set_setting(Settings.CACHED_GAME_LENGTH, game_length)
+	Settings.set_setting(Settings.CACHED_GAME_DIFFICULTY, Difficulty.convert_to_string(difficulty))
 	Settings.flush()
 
 	var peer_id_list: Array = [multiplayer.get_unique_id()]
 
-	start_game(PlayerMode.enm.SINGLEPLAYER, game_length, game_mode, difficulty, team_mode, origin_seed, Globals.ConnectionType.ENET, peer_id_list, {})
+	start_game(PlayerMode.enm.SINGLEPLAYER, Constants.WAVE_COUNT_HUMAN, GameMode.enm.BUILD, difficulty, TeamMode.enm.HUMAN_ALLIANCE, origin_seed, Globals.ConnectionType.ENET, peer_id_list, {})
 
 
 func _on_generic_tab_cancel_pressed():

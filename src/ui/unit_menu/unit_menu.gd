@@ -378,7 +378,7 @@ func _on_upgrade_button_mouse_entered():
 	if upgrade_id != -1:
 		tooltip = "[color=GOLD]%s[/color]\n" % tr("UPGRADE_TOWER_BUTTON_TITLE") \
 		+ " \n" \
-		+ RichTexts.get_tower_text(upgrade_id, local_player)
+		+ RichTexts.get_tower_text(upgrade_id, local_player, _tower.get_id())
 	else:
 		tooltip = tr("UPGRADE_TOWER_BUTTON_CANNOT_UPGRADE")
 
